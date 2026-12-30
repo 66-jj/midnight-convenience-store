@@ -1,0 +1,125 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>午夜便利店：伪人识别</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#080d14;color:white;
+ font-family:-apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;
+ text-align:center;
+}
+header{padding:22px 10px 12px;font-size:25px;font-weight:bold;color:#f4c66b}
+.sub{color:#9ba6b5;font-size:13px}
+.game{max-width:480px;margin:auto;padding:12px}
+.status{display:flex;justify-content:space-around;background:#17212c;padding:14px;border-radius:12px;margin:15px 0}
+.scene{background:linear-gradient(160deg,#253c45,#101820 65%,#070b11);border:1px solid #40505b;border-radius:16px;padding:22px 12px;margin:12px 0}
+.shop{font-size:48px;margin:12px}
+.customer{font-size:75px;margin:15px}
+.name{font-size:21px;font-weight:bold}
+.clue{color:#f3d38b;margin:12px;font-size:16px;min-height:45px}
+button{border:0;border-radius:12px;padding:15px 20px;font-size:17px;font-weight:bold;cursor:pointer}
+.actions{display:flex;gap:12px;margin:16px 0}
+.actions button{flex:1}
+.real{background:#278e65;color:white}
+.fake{background:#c33c45;color:white}
+#result{min-height:45px;font-size:17px;margin:15px;color:#f4d27c}
+.next{background:#e9b84f;color:#171717;width:100%;margin-top:8px}
+.restart{background:#273746;color:white;width:100%;margin-top:12px}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<header>🌙 午夜便利店</header>
+<div class="sub">午夜 00:00 · 请小心观察每一位顾客</div>
+<div class="game">
+<div class="status">
+<div>关卡 <b id="level">1</b>/10</div>
+<div>积分 <b id="score">0</b></div>
+<div>生命 ❤️ <b id="life">3</b></div>
+</div>
+<div class="scene">
+<div class="shop">🏪</div>
+<div style="color:#f4c66b">午夜顾客登记处</div>
+<div class="customer" id="face">👨🏻</div>
+<div class="name" id="customer">神秘顾客</div>
+<div class="clue" id="clue">请仔细观察顾客的异常之处。</div>
+</div>
+<div>你认为这位顾客是？</div>
+<div class="actions">
+<button class="real" onclick="answer(false)">🟢 真人</button>
+<button class="fake" onclick="answer(true)">🔴 伪人</button>
+</div>
+<div id="result">做出你的判断吧……</div>
+<button class="next hidden" id="next" onclick="nextLevel()">下一位顾客 →</button>
+<div id="end" class="hidden">
+<h2>🌙 今晚营业结束</h2>
+<p id="final"></p>
+<button class="restart" onclick="location.reload()">重新挑战</button>
+</div>
+</div>
+<script>
+const people=[
+["👨🏻","戴眼镜的男人","他有影子，瞳孔正常。",false],
+["👩🏻","夜班女顾客","她的影子朝着错误的方向。",true],
+["🧔🏻","买咖啡的男人","他能准确说出现在的时间。",false],
+["👴🏻","深夜老人","他的嘴巴没有动，却传出了声音。",true],
+["👩🏼","穿红衣的女孩","她的鞋子沾着雨水，脚下却没有水迹。",true],
+["👨🏼","外卖员","他正常付款，还拿走了找零。",false],
+["👨🏽","陌生男人","他的眼睛里没有任何倒影。",true],
+["👩🏻","买面包的女孩","她的手机屏幕显示正常。",false],
+["🧑🏻","戴帽子的顾客","监控里看不到他的脸。",true],
+["👨🏻","最后一位顾客","他准确说出了你的名字。",true]
+];
+let level=0,score=0,life=3,locked=false;
+function show(){
+ let p=people[level];
+ document.getElementById("level").textContent=level+1;
+ document.getElementById("score").textContent=score;
+ document.getElementById("life").textContent=life;
+ document.getElementById("face").textContent=p[0];
+ document.getElementById("customer").textContent=p[1];
+ document.getElementById("clue").textContent=p[2];
+ document.getElementById("result").textContent="仔细观察，不要让伪人混进来！";
+ document.getElementById("next").classList.add("hidden");
+ locked=false;
+}
+function answer(fake){
+ if(locked)return;
+ locked=true;
+ let p=people[level];
+ let r=document.getElementById("result");
+ if(fake===p[3]){
+ score+=100;
+ r.textContent="✅ 判断正确！你成功识别了顾客！";
+ }else{
+ life--;
+ r.textContent="❌ 判断错误！便利店里出现了危险！";
+ }
+ document.getElementById("score").textContent=score;
+ document.getElementById("life").textContent=life;
+ if(life<=0){
+ finish("营业失败！伪人已经进入便利店……");
+ }else if(level===people.length-1){
+ finish("恭喜你！完成全部夜班挑战！");
+ }else{
+ document.getElementById("next").classList.remove("hidden");
+ }
+}
+function nextLevel(){
+ level++;
+ show();
+}
+function finish(msg){
+ document.querySelector(".actions").classList.add("hidden");
+ document.getElementById("next").classList.add("hidden");
+ document.getElementById("end").classList.remove("hidden");
+ document.getElementById("final").textContent=msg+" 最终积分："+score;
+}
+show();
+</script>
+</body>
+</html>
